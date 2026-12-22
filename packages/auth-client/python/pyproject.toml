@@ -1,0 +1,36 @@
+[project]
+name = "suite-auth"
+version = "0.2.0"
+description = "OIDC (code + PKCE) sign-in, server-side sessions, CSRF and token forwarding for suite FastAPI apps"
+requires-python = ">=3.13,<3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+  "suite-backend-common[db]>=0.2,<0.3",  # server-side sessions live in the app database
+  "pyjwt[crypto]>=2.10,<3",
+  "cryptography>=46",
+  "httpx>=0.28,<1",
+]
+
+[dependency-groups]
+dev = ["pytest>=9", "pytest-asyncio>=1.3", "aiosqlite>=0.21", "ruff>=0.14", "httpx2", "pytest-timeout>=2.4"]
+
+[tool.uv.sources]
+suite-backend-common = { path = "../../backend-common/python", editable = true }
+suite-schemas = { path = "../../schemas/python", editable = true }
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/suite_auth"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-p no:logging"
+timeout = 60
+
+[tool.ruff]
+line-length = 140
