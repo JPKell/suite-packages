@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://suite.jpk.sh/schemas/objects/source.v1.json",
+  "title": "Source",
+  "description": "A cited source: document, web page, recording. Owner: knowledge-map.",
+  "allOf": [
+    {
+      "$ref": "../common.v1.json#/$defs/SharedObject"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "type",
+    "title",
+    "kind"
+  ],
+  "properties": {
+    "type": {
+      "const": "source"
+    },
+    "title": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "web",
+        "document",
+        "book",
+        "audio",
+        "video",
+        "note",
+        "other"
+      ]
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "published_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

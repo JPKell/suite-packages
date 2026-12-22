@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://suite.jpk.sh/schemas/objects/note.v1.json",
+  "title": "Note",
+  "description": "A Markdown note. Owner: jot (or the app that made it).",
+  "allOf": [
+    {
+      "$ref": "../common.v1.json#/$defs/SharedObject"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "type",
+    "title",
+    "body_markdown"
+  ],
+  "properties": {
+    "type": {
+      "const": "note"
+    },
+    "title": {
+      "type": "string"
+    },
+    "body_markdown": {
+      "type": "string"
+    },
+    "folder_path": {
+      "type": "string"
+    }
+  }
+}

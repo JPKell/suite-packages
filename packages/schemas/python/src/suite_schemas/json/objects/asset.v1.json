@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://suite.jpk.sh/schemas/objects/asset.v1.json",
+  "title": "Asset",
+  "description": "A media file (image, audio, video, document) produced or stored by an app.",
+  "allOf": [
+    {
+      "$ref": "../common.v1.json#/$defs/SharedObject"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "type",
+    "kind",
+    "media_type",
+    "sha256",
+    "size_bytes"
+  ],
+  "properties": {
+    "type": {
+      "const": "asset"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "image",
+        "audio",
+        "video",
+        "document"
+      ]
+    },
+    "media_type": {
+      "type": "string",
+      "description": "MIME type"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "width": {
+      "type": "integer"
+    },
+    "height": {
+      "type": "integer"
+    },
+    "url": {
+      "type": "string",
+      "description": "API path to fetch it with the caller's token"
+    },
+    "generation": {
+      "type": "object",
+      "description": "Model, prompt id and version, settings (docs/ai.md)",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "prompt_id": {
+          "type": "string"
+        },
+        "prompt_version": {
+          "type": "string"
+        },
+        "settings": {
+          "type": "object"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

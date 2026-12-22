@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://suite.jpk.sh/schemas/event.v1.json",
+  "title": "EventEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec",
+    "id",
+    "type",
+    "time",
+    "source",
+    "subject",
+    "sensitivity",
+    "data"
+  ],
+  "properties": {
+    "spec": {
+      "const": "suite.event/1"
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7"
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+      "description": "<object>.<past tense verb>, e.g. topic.updated"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "subject": {
+      "$ref": "common.v1.json#/$defs/ObjectRef"
+    },
+    "actor_sub": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The person it was done for; null for system work"
+    },
+    "sensitivity": {
+      "type": "string",
+      "enum": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "description": "Sensitivity level (docs/security.md)"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Small summary only; never the full object or S3 content"
+    }
+  }
+}

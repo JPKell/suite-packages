@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://suite.jpk.sh/schemas/objects/topic.v1.json",
+  "title": "Topic",
+  "description": "A subject in a knowledge base. Owner: knowledge-map.",
+  "allOf": [
+    {
+      "$ref": "../common.v1.json#/$defs/SharedObject"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "type",
+    "title",
+    "knowledge_base_id"
+  ],
+  "properties": {
+    "type": {
+      "const": "topic"
+    },
+    "title": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "knowledge_base_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7"
+    },
+    "parent_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "reviewed",
+        "published"
+      ]
+    }
+  }
+}

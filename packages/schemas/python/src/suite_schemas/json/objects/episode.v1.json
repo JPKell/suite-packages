@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://suite.jpk.sh/schemas/objects/episode.v1.json",
+  "title": "Episode",
+  "description": "A podcast episode. Owner: podcast-producer.",
+  "allOf": [
+    {
+      "$ref": "../common.v1.json#/$defs/SharedObject"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "type",
+    "title",
+    "show_id",
+    "status"
+  ],
+  "properties": {
+    "type": {
+      "const": "episode"
+    },
+    "title": {
+      "type": "string"
+    },
+    "show_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUIDv7"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planning",
+        "researching",
+        "scripting",
+        "producing",
+        "published"
+      ]
+    },
+    "topic_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.v1.json#/$defs/ObjectRef"
+      }
+    },
+    "audio_asset_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    }
+  }
+}

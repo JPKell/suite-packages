@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://suite.jpk.sh/schemas/common.v1.json",
+  "title": "Common",
+  "$defs": {
+    "ObjectRef": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "type",
+        "id",
+        "version"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "UUIDv7"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "title": "ObjectRef",
+      "description": "A pointer to a specific version of a shared object."
+    },
+    "Origin": {
+      "title": "Origin",
+      "description": "Where an object came from: another suite object, or an external source.",
+      "oneOf": [
+        {
+          "type": "object",
+          "title": "SuiteOrigin",
+          "additionalProperties": true,
+          "required": [
+            "kind",
+            "app",
+            "object"
+          ],
+          "properties": {
+            "kind": {
+              "const": "suite"
+            },
+            "app": {
+              "type": "string"
+            },
+            "object": {
+              "$ref": "#/$defs/ObjectRef"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "title": "ExternalOrigin",
+          "additionalProperties": true,
+          "required": [
+            "kind",
+            "url"
+          ],
+          "properties": {
+            "kind": {
+              "const": "external"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "retrieved_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "title": "UserOrigin",
+          "additionalProperties": true,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "user"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "SharedObject": {
+      "title": "SharedObject",
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Fields every shared object carries (docs/events.md).",
+      "required": [
+        "id",
+        "type",
+        "version",
+        "created_at",
+        "updated_at",
+        "owner_app",
+        "owner_sub",
+        "origin",
+        "sensitivity"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "UUIDv7"
+        },
+        "type": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "owner_app": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "owner_sub": {
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        },
+        "sensitivity": {
+          "type": "string",
+          "enum": [
+            "s0",
+            "s1",
+            "s2",
+            "s3"
+          ],
+          "description": "Sensitivity level (docs/security.md)"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectRef"
+          },
+          "description": "Objects (and versions) this one was built from."
+        }
+      }
+    }
+  }
+}
