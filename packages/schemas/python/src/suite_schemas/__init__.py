@@ -15,17 +15,18 @@ from .models.event_v1 import EventEnvelope
 from .models.objects.asset_v1 import Asset
 from .models.objects.episode_v1 import Episode
 from .models.objects.note_v1 import Note
+from .models.objects.response_v1 import Response
 from .models.objects.source_v1 import Source
 from .models.objects.task_v1 import Task
 from .models.objects.topic_v1 import Topic
 from .models.objects.transcript_v1 import Transcript
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 SPEC = "suite.event/1"
 
 OBJECTS: dict[str, type[BaseModel]] = {
     "topic": Topic, "source": Source, "note": Note, "asset": Asset,
-    "episode": Episode, "transcript": Transcript, "task": Task,
+    "episode": Episode, "transcript": Transcript, "task": Task, "response": Response,
 }
 
 Sensitivity = Literal["s0", "s1", "s2", "s3"]
@@ -61,6 +62,6 @@ def new_event(
 
 
 __all__ = [
-    "OBJECTS", "SPEC", "Asset", "Episode", "EventEnvelope", "Note", "ObjectRef", "SharedObject",
+    "OBJECTS", "SPEC", "Asset", "Episode", "EventEnvelope", "Note", "ObjectRef", "Response", "SharedObject",
     "Source", "Task", "Topic", "Transcript", "json_schema", "new_event", "parse_event", "parse_object", "uuid7",
 ]

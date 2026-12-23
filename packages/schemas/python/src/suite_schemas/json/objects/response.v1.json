@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://suite.jpk.sh/schemas/objects/response.v1.json",
+  "title": "Response",
+  "description": "A model response openWeightGym stored for its owner (the OpenAI-compatible Responses API). The prompt and answer stay behind the owner's API: this object names the record, never its content.",
+  "allOf": [
+    {
+      "$ref": "../common.v1.json#/$defs/SharedObject"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "type",
+    "owg_id",
+    "model",
+    "status",
+    "url"
+  ],
+  "properties": {
+    "type": {
+      "const": "response"
+    },
+    "owg_id": {
+      "type": "string",
+      "pattern": "^resp_[a-f0-9]{32}$",
+      "description": "The id openWeightGym's API takes (GET /v1/responses/{owg_id})"
+    },
+    "model": {
+      "type": "string",
+      "description": "The model that answered, as the caller named it"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "in_progress",
+        "completed",
+        "failed",
+        "incomplete",
+        "cancelled"
+      ]
+    },
+    "url": {
+      "type": "string",
+      "description": "API path to fetch it with the caller's token"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When retention deletes it; absent when it is kept until deleted"
+    },
+    "previous": {
+      "type": "string",
+      "pattern": "^resp_[a-f0-9]{32}$",
+      "description": "owg_id of the response this one continues (previous_response_id)"
+    },
+    "application": {
+      "type": "string",
+      "description": "The app that asked, as its key or the caller declared it"
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "request_id": {
+      "type": "string"
+    }
+  }
+}

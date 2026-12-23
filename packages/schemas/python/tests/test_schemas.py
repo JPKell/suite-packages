@@ -47,3 +47,20 @@ def test_bad_event_type_rejected():
 def test_json_schema_files_ship():
     assert json_schema("event.v1")["title"] == "EventEnvelope"
     Draft202012Validator.check_schema(json_schema("objects/topic.v1"))
+
+
+def test_a_stored_response_names_its_record_and_never_its_content():
+    """openWeightGym's stored Responses (2026-12-22): the suite id beside the id its API takes."""
+    from suite_schemas import Response
+
+    record = {**BASE, "owner_app": "openweightgym", "type": "response", "owg_id": "resp_" + "a" * 32,
+              "model": "qwen4-35b-a3b-q4", "status": "completed", "url": "/v1/responses/resp_" + "a" * 32,
+              "usage": {"input_tokens": 12, "output_tokens": 40, "total_tokens": 52}}
+    parsed = parse_object(record)
+    assert isinstance(parsed, Response) and parsed.owg_id == record["owg_id"]
+    schema = json_schema("objects/response.v1")  # the file ships with the package
+    Draft202012Validator.check_schema(schema)
+    assert schema["properties"]["type"]["const"] == "response"
+    for wrong in ({"owg_id": "image_" + "a" * 32}, {"status": "done"}):
+        with pytest.raises(ValidationError):
+            parse_object({**record, **wrong})
