@@ -205,3 +205,86 @@ def test_no_style_nonce_by_default(settings, tmp_path):
     mount_spa(app, tmp_path)
     r = TestClient(app).get("/")
     assert "style-src-elem" not in r.headers["content-security-policy"] and 'content=""' in r.text
+
+
+def test_browser_navigation_gets_formatted_error_page_and_api_gets_json(settings):
+    from suite_common import SuiteError, error_response
+
+    app = create_app(settings)
+
+    @app.get("/maintenance")
+    async def maintenance():
+        return error_response("dependency_unavailable", "Email Desk is being updated. Try again shortly.", 503)
+
+    @app.get("/forbidden-page")
+    async def forbidden_page():
+        raise SuiteError("forbidden", "You cannot open <this> page.")
+
+    @app.get("/api/v1/maintenance")
+    async def api_maintenance():
+        return error_response("dependency_unavailable", "Email Desk is being updated. Try again shortly.", 503)
+
+    c = TestClient(app)
+    browser = {"accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"}
+
+    # Browser navigation to a non-API path receives the formatted HTML error page (UI-007).
+    r = c.get("/maintenance", headers={**browser, "x-request-id": "0193b7e0-0000-7000-8000-000000000002"})
+    assert r.status_code == 503
+    assert r.headers["content-type"].startswith("text/html")
+    assert "Email Desk is being updated. Try again shortly." in r.text
+    assert "Temporarily unavailable" in r.text
+    assert "0193b7e0-0000-7000-8000-000000000002" in r.text
+    assert "sha256-" in r.headers["content-security-policy"]
+    assert "Accept" in r.headers["vary"]
+    assert r.headers["cache-control"] == "no-store"
+
+    # Special characters in error messages are escaped.
+    r_esc = c.get("/forbidden-page", headers=browser)
+    assert r_esc.status_code == 403
+    assert r_esc.headers["content-type"].startswith("text/html")
+    assert "&lt;this&gt;" in r_esc.text
+    assert "<this>" not in r_esc.text
+
+    # API paths ALWAYS return JSON (API-003), even when opened in a browser.
+    r_api = c.get("/api/v1/maintenance", headers=browser)
+    assert r_api.status_code == 503
+    assert r_api.headers["content-type"].startswith("application/json")
+    assert r_api.json()["error"]["code"] == "dependency_unavailable"
+
+    # Non-HTML clients (*/* or application/json) still receive JSON on non-API paths.
+    r_curl = c.get("/maintenance", headers={"accept": "*/*"})
+    assert r_curl.status_code == 503
+    assert r_curl.headers["content-type"].startswith("application/json")
+    assert r_curl.json()["error"]["code"] == "dependency_unavailable"
+
+    r_json = c.get("/maintenance", headers={"accept": "application/json, text/html;q=0.5"})
+    assert r_json.status_code == 503
+    assert r_json.headers["content-type"].startswith("application/json")
+
+
+def test_outer_middleware_error_response_with_explicit_request(settings):
+    from suite_common.errors import error_response
+
+    app = create_app(settings)
+
+    @app.middleware("http")
+    async def maint(request, call_next):
+        return error_response(
+            "dependency_unavailable",
+            "Email Desk is being updated. Try again shortly.",
+            503,
+            request=request,
+            app_name="Email Desk",
+        )
+
+    c = TestClient(app)
+    r = c.get("/", headers={"accept": "text/html"})
+    assert r.status_code == 503
+    assert r.headers["content-type"].startswith("text/html")
+    assert "Email Desk" in r.text
+    assert "Email Desk is being updated. Try again shortly." in r.text
+    assert "nosniff" in r.headers["x-content-type-options"]
+
+    r_api = c.get("/api/v1/inbox", headers={"accept": "text/html"})
+    assert r_api.status_code == 503
+    assert r_api.headers["content-type"].startswith("application/json")

@@ -11,7 +11,7 @@ from typing import Any
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import context
-from .errors import error_body
+from .errors import _accepts_html, _is_api_path, error_body
 from .ids import uuid7
 
 log = logging.getLogger("suite.http")
@@ -30,8 +30,9 @@ def _header(scope: Scope, name: bytes) -> str | None:
 class RequestContextMiddleware:
     """X-Request-ID in and out, traceparent, one `http.request` log line per request (LOG-002)."""
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, *, app_name: str | None = None) -> None:
         self.app = app
+        self.app_name = app_name
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -40,12 +41,16 @@ class RequestContextMiddleware:
         rid = incoming if incoming and _ID.match(incoming) else str(uuid7())
         tp = _header(scope, b"traceparent")
         m = _TRACEPARENT.match(tp or "")
+        path = scope.get("path", "")
+        html_ok = not _is_api_path(path) and _accepts_html(_header(scope, b"accept"))
         tokens = [
             context.request_id.set(rid),
             context.traceparent.set(tp if m else None),
             context.trace_id.set(m.group(1) if m else None),
             context.user_sub.set(None),
             context.route.set(None),
+            context.wants_html.set(html_ok),
+            context.app_name.set(self.app_name),
         ]
         status = 500
         start = time.perf_counter()
@@ -61,7 +66,6 @@ class RequestContextMiddleware:
             await self.app(scope, receive, send_wrapper)
         finally:
             route = scope.get("route")
-            path = scope.get("path", "")
             log.log(
                 logging.DEBUG if path in QUIET_PATHS else logging.INFO,
                 "%s %s %s",
@@ -77,7 +81,17 @@ class RequestContextMiddleware:
                 },
             )
             for var, tok in zip(
-                (context.request_id, context.traceparent, context.trace_id, context.user_sub, context.route), tokens, strict=True
+                (
+                    context.request_id,
+                    context.traceparent,
+                    context.trace_id,
+                    context.user_sub,
+                    context.route,
+                    context.wants_html,
+                    context.app_name,
+                ),
+                tokens,
+                strict=True,
             ):
                 var.reset(tok)
 

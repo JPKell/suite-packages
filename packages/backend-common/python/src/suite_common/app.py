@@ -79,7 +79,7 @@ def create_app(
         hsts=settings.is_prod,
         style_nonce=style_nonce,
     )
-    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(RequestContextMiddleware, app_name=settings.app_name)
     app.state.settings = settings
 
     if web_dir is not None:

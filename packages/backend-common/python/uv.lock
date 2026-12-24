@@ -494,7 +494,7 @@ wheels = [
 
 [[package]]
 name = "suite-backend-common"
-version = "0.2.0"
+version = "0.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
@@ -560,7 +560,7 @@ dev = [
 
 [[package]]
 name = "suite-schemas"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "../../schemas/python" }
 dependencies = [
     { name = "pydantic" },
